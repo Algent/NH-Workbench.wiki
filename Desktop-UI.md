@@ -18,6 +18,9 @@ It needs Qt, an optional extra of about 100 MB.
 
 The terminal UI's launchers leave the extra installed, so both can be used from one checkout.
 
+Warnings and errors, unhandled ones included, go to `gui.log` in the cache folder (Settings, Open logs and
+cache folder); `nhwb -v gui` logs every command run there too.
+
 ## Tabs and the detail pane
 
 The tabs are the terminal UI's, with the same counts and filters: see its [tabs](Terminal-UI#tabs). The pane
@@ -34,6 +37,9 @@ Columns size themselves to their contents until you drag one. Clicking a header 
   group, hide the repo. On a pack mod or a PR: clone, check out, open.
 - **Cleanup** and **To main** list what they will do and ask first; `No` is the default.
 - Tools tab: `Enter` on a tool runs it. spark profiles open in a window of their own.
+- **History**, at the right of the status bar: earlier messages, newest first, with the time. It counts the
+  warnings you have not seen yet; when a clone or download fails for several mods, each failure is there.
+  `Ctrl+C` copies the selected lines.
 
 ## Keys
 
