@@ -13,10 +13,18 @@ nh-workbench tools spark callers XXXXXXXXXX ASMEventHandler.invoke  # who calls 
 ## What the report shows
 
 The summary has the platform, how the profile was recorded (every tick, or only ticks over N ms, which
-changes how to read the percentages), TPS, MSPT, memory, GC, CPU and JVM arguments, the worst minutes, then
-for the server thread: the methods with the most own time and total time, own time per mod, and the hot call
+changes how to read the percentages), TPS, MSPT, uptime, memory (heap used, allocated and max, the old
+generation after the last GC, GC during the profile and since start), CPU, swap, disk, Java and JVM arguments.
+Then come the findings, the worst minutes, and for the server thread: the methods with the most own time and total time, own time per mod, and the hot call
 paths, with `[Mod]` where a mod's code starts. Entities are listed by type, by world, and the busiest chunks
 with their block coordinates.
+
+Findings are rules of thumb for GTNH, `[warn]` for problems and `[info]` for notes: frozen ticks, low TPS,
+long GC pauses, a small or nearly full heap, 32-bit Java, few CPU threads, swap in use, a full disk, a mod
+taking a large share, and an entity pile-up in one chunk. They also show where the server thread's time goes
+(entities, tile entities, world generation, chunk loading, saving, backups, network) and how long it waits
+between ticks, which is its headroom. Work set off inside other work counts for the inner kind, so world
+generation set off by a packet counts as world generation.
 
 Heap summaries (`/spark heapsummary`) read the same way: `summary` lists the biggest classes in memory and
 the total per mod, and `compare EARLIER LATER` shows what grew between two of them, which is how a leak
@@ -44,6 +52,27 @@ Tools tab, Enter on spark, then paste a link (saved profiles are listed). On the
 | `o` | Open another profile |
 | `Esc` | Step back to the previous view (on the summary: close) |
 | `q` | Close |
+
+## Desktop UI
+
+The spark window has the same text report and keys under **Text report** (except that `Esc` there never closes
+the window), plus tabs to browse the profile.
+**Copy report for an LLM** (`y`) is always at the top.
+
+- **Overview:** cards for TPS, tick time, CPU, memory, GC pauses and the world, each with a coloured stripe
+  when it looks wrong. Then come the findings, a bar of where the server thread's time goes (hover a part for
+  its mods), a chart of each minute (slowest tick, median tick, the 50 ms line), and the machine and Java.
+  Click a minute in the chart to show only that minute in every tab.
+- **Call tree:** what the thread does as an expandable tree with a share bar per row. `[Mod]` and bold mark
+  where a mod's code starts. Type a method and press Enter, or right click a row, for what it calls or who
+  calls it. `t` and `c` do the same on the current row, and `Esc` goes back to the whole thread.
+- **Methods**, **Mods**: sortable, filterable tables of own and total time. A double click on a mod lists its
+  methods.
+- **Entities:** by type, by world, and every chunk with entities. Right click or double click a chunk to copy
+  a `/tp` command to it.
+- For a heap summary, **Memory by class** lists every class and the total per mod.
+
+The thread picker at the top switches every tab to another thread.
 
 ## On the command line
 
